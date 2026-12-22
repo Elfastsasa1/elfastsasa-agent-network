@@ -2,108 +2,353 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elfastsasa Agent Network</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Elfastsasa Agent Network — Lima Agent, Satu Panggung</title>
 <meta name="description" content="Public agentic website for Indonesian creators and indie builders. Coordinator + researcher (live web search, no key) + builder + reviewer + storyteller, running in your browser. BYOK inference.">
 <style>
-  :root { color-scheme: dark; --bg:#0b1020; --panel:#121a33; --line:#26325e; --text:#e8ecff; --muted:#9aa7d4; --accent:#5ea8ff; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:20px; border-bottom:1px solid var(--line); }
-  header h1 { margin:0 0 6px; font-size:22px; }
-  header p { margin:0; color:var(--muted); max-width:760px; line-height:1.5; }
-  main { display:grid; grid-template-columns: 1fr 360px; gap:16px; padding:16px; max-width:1200px; margin:0 auto; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
-  h2 { font-size:15px; margin:0 0 10px; }
-  #chat { display:flex; flex-direction:column; gap:10px; min-height:280px; max-height:55vh; overflow:auto; }
-  .msg { padding:10px 12px; border-radius:10px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
-  .msg.user { background:#1b2a57; align-self:flex-end; max-width:90%; }
-  .msg.agent { background:#0e1530; border:1px solid var(--line); max-width:95%; }
-  .msg .who { font-size:12px; color:var(--accent); margin-bottom:4px; }
-  form.row { display:flex; gap:8px; margin-top:12px; }
-  input, textarea, select { width:100%; background:#0e1530; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
-  button { background:var(--accent); color:#04122e; border:0; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; }
-  button.secondary { background:transparent; color:var(--muted); border:1px solid var(--line); }
-  #trace { font-family: ui-monospace, monospace; font-size:12px; line-height:1.6; max-height:40vh; overflow:auto; white-space:pre-wrap; word-break:break-word; }
-  .muted { color:var(--muted); font-size:13px; line-height:1.55; }
-  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-  .agents { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chip { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12px; color:var(--muted); }
+:root{
+  color-scheme:dark;
+  --bg:#07090f; --bg2:#0b0e18; --panel:rgba(255,255,255,.035); --panel2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --text:#f2f4ff; --muted:#a7aecb; --faint:#6f7799;
+  --gold:#e8c476; --blue:#6ea8ff; --cyan:#5ee3d3; --violet:#b18cff; --rose:#ff8fb2; --green:#8fe388;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{touch-action:pan-x pan-y;overscroll-behavior-y:none}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--gold);color:#14100a}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* ambient backdrop */
+.backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 520px at 85% -10%,rgba(110,168,255,.16),transparent 60%),
+  radial-gradient(760px 480px at -10% 30%,rgba(177,140,255,.13),transparent 60%),
+  radial-gradient(640px 420px at 55% 110%,rgba(232,196,118,.10),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg))}
+.backdrop::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 0}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.live{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(94,227,211,.35);border-radius:999px;padding:5px 12px;background:rgba(94,227,211,.06)}
+
+/* hero */
+.hero{padding:56px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:36px}}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.01em;margin:0 0 20px}
+h1 em{font-style:italic;color:var(--gold)}
+h1 .thin{display:block;font-size:.52em;color:var(--muted);letter-spacing:.01em;margin-top:10px}
+.lede{color:var(--muted);font-size:17px;max-width:560px;margin:0 0 26px}
+.lede strong{color:var(--text);font-weight:600}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 15px var(--sans);
+  padding:13px 22px;border-radius:999px;background:linear-gradient(135deg,var(--gold),#d9a94f);color:#1a1408;
+  transition:transform .18s ease,box-shadow .18s ease;box-shadow:0 8px 28px rgba(232,196,118,.22)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(232,196,118,.32)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.hero-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em;margin-top:16px}
+
+/* network visual */
+.net{position:relative}
+.net svg{width:100%;height:auto;display:block}
+.net .link{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 5;animation:dash 14s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-160}}
+.net .halo{fill:none;stroke-width:1;opacity:.35}
+.node{cursor:pointer}
+.node circle.core{transition:filter .25s ease}
+.node:hover circle.core,.node.active circle.core{filter:brightness(1.5) drop-shadow(0 0 10px currentColor)}
+.node text{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;fill:var(--muted)}
+.node:hover text,.node.active text{fill:var(--text)}
+.orbit{transform-origin:250px 210px;animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orbit,.net .link,.brand .dot{animation:none}}
+
+/* agent strip */
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:6px 0 44px}
+@media(max-width:900px){.agents{grid-template-columns:repeat(2,1fr)}.agents .agent:last-child{grid-column:span 2}}
+@media(max-width:480px){.agents{grid-template-columns:1fr}.agents .agent:last-child{grid-column:auto}}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;text-align:left;color:var(--text);font-family:var(--sans);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.agent:hover{transform:translateY(-3px);background:var(--panel2);border-color:var(--line2)}
+.agent.active{border-color:currentColor}
+.agent .glyph{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:18px;margin-bottom:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.agent h3{margin:0 0 4px;font-size:15px;letter-spacing:.02em}
+.agent p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.agent .role{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:8px}
+.a-coordinator{color:var(--gold)} .a-researcher{color:var(--cyan)} .a-builder{color:var(--blue)} .a-reviewer{color:var(--rose)} .a-storyteller{color:var(--violet)}
+.agent h3,.agent p{color:inherit}.agent p{color:var(--muted)}
+
+/* layout */
+main{display:grid;grid-template-columns:1fr 370px;gap:18px;padding-bottom:56px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:18px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(8px)}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-head h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0}
+.card-head .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.muted.small{font-size:12px;color:var(--faint)}
+
+/* chat */
+#chat{display:flex;flex-direction:column;gap:14px;min-height:300px;max-height:58vh;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.msg{max-width:92%;padding:14px 17px;border-radius:18px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-size:15px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.agent{background:rgba(255,255,255,.045);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,rgba(232,196,118,.20),rgba(232,196,118,.10));border:1px solid rgba(232,196,118,.35);border-bottom-right-radius:6px;align-self:flex-end}
+.msg .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.msg .who::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.msg.user .who{color:var(--gold);justify-content:flex-end}
+.typing{display:inline-flex;gap:5px;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.suggest button{background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:7px 14px;font:500 12.5px var(--sans);cursor:pointer;transition:all .18s ease}
+.suggest button:hover{color:var(--gold);border-color:rgba(232,196,118,.55);transform:translateY(-1px)}
+
+form.ask{display:flex;gap:10px;margin-top:14px;background:rgba(0,0,0,.32);border:1px solid var(--line2);border-radius:999px;padding:6px 6px 6px 20px;transition:border-color .2s ease,box-shadow .2s ease}
+form.ask:focus-within{border-color:rgba(232,196,118,.6);box-shadow:0 0 0 4px rgba(232,196,118,.10)}
+form.ask input{flex:1;background:none;border:0;color:var(--text);font:400 15px var(--sans);min-width:0}
+form.ask input:focus{outline:none}
+form.ask input::placeholder{color:var(--faint)}
+form.ask button{flex:none}
+
+/* trace */
+#trace{display:flex;flex-direction:column;gap:2px;max-height:42vh;overflow-y:auto;font-family:var(--mono);font-size:11.5px;scrollbar-width:thin}
+.trace-empty{color:var(--faint);font-size:12.5px}
+.tline{display:grid;grid-template-columns:104px 62px 1fr;gap:8px;padding:7px 9px;border-radius:9px;animation:rise .3s ease both}
+.tline:nth-child(odd){background:rgba(255,255,255,.028)}
+.tline .ta{letter-spacing:.08em;text-transform:uppercase;font-size:10.5px;padding-top:1px}
+.tline .tk{color:var(--faint);text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;padding-top:1px}
+.tline .td{color:var(--muted);white-space:pre-wrap;word-break:break-word;line-height:1.55}
+
+/* forms */
+label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin:16px 0 7px}
+label:first-of-type{margin-top:2px}
+.field{width:100%;background:rgba(0,0,0,.32);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:400 14px var(--sans);transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{outline:none;border-color:rgba(232,196,118,.6);box-shadow:0 0 0 4px rgba(232,196,118,.10)}
+.field::placeholder{color:var(--faint)}
+.rowbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn.small{padding:10px 18px;font-size:13.5px}
+.status{margin-top:14px;font-size:13px;color:var(--muted);border-left:2px solid var(--line2);padding-left:12px;line-height:1.6}
+.status.on{border-color:var(--cyan);color:#c9f5ee}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer .fbrand{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--muted)}
+footer nav{display:flex;gap:20px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+footer nav a{color:var(--faint);text-decoration:none}
+footer nav a:hover{color:var(--gold)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Elfastsasa Agent Network</h1>
-  <p>Agentic website publik buat kreator &amp; indie builder Indonesia. Coordinator mendelegasikan ke
-  researcher (live web search, tanpa key), builder, reviewer, dan storyteller — semuanya jalan di browser kamu.
-  Inference pakai BYOK: key kamu cuma dikirim ke router pilihanmu, nggak pernah ke peer site.</p>
-  <div class="agents">
-    <span class="chip">coordinator (front agent)</span><span class="chip">researcher</span>
-    <span class="chip">builder</span><span class="chip">reviewer</span><span class="chip">storyteller</span>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Elfastsasa · Agent Network</div>
+    <div class="live">● Live in your browser</div>
   </div>
-</header>
-<main>
-  <section>
-    <h2>Chat</h2>
-    <div id="chat"></div>
-    <form class="row" id="ask">
-      <input id="q" placeholder="Tanya apa aja… (prefix researcher:/builder:/reviewer:/storyteller: buat paksa spesialis)" autocomplete="off">
-      <button type="submit">Kirim</button>
-    </form>
-    <p class="muted">Tanpa BYOK, researcher tetap jalan: live search via Keenable keyless dari browser kamu
-    (query + IP kamu tercatat di Keenable; jangan kirim konteks privat di query).</p>
-  </section>
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <section>
-      <h2>Delegation trace</h2>
-      <div id="trace">—</div>
-    </section>
-    <section>
-      <h2>BYOK settings</h2>
-      <label>Router base URL (OpenAI-compatible)</label>
-      <input id="baseUrl" placeholder="https://api.openai.com/v1">
-      <label>Model</label>
-      <input id="model" placeholder="model-id">
-      <label>API key (localStorage browser ini saja)</label>
-      <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
-      <div class="row" style="display:flex;gap:8px;margin-top:12px">
-        <button id="saveByok" type="button">Simpan</button>
-        <button id="deleteByok" type="button" class="secondary">Hapus key</button>
+
+  <header class="hero">
+    <div>
+      <p class="kicker">Open Agentic Web · Indonesia</p>
+      <h1>Lima agent.<br><em>Satu panggung.</em>
+      <span class="thin">Jaringan agent publik buat kreator &amp; indie builder Indonesia.</span></h1>
+      <p class="lede">Coordinator mendelegasikan ke <strong>researcher</strong> yang live-search web tanpa key,
+      <strong>builder</strong>, <strong>reviewer</strong>, dan <strong>storyteller</strong> — semuanya jalan di browser kamu.
+      Inference pakai BYOK: key kamu cuma dikirim ke router pilihanmu, nggak pernah ke peer site.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#chat-card">Mulai ngobrol ↓</a>
+        <a class="btn ghost" href="agent-manifest.json">Lihat manifest</a>
       </div>
-      <p class="muted" id="byokStatus"></p>
-    </section>
-    <section>
-      <h2>Load peer network</h2>
-      <label>Peer network URL (…/&lt;network-name&gt;)</label>
-      <input id="peerUrl" placeholder="https://peer.example/agents/transit">
-      <div style="margin-top:12px"><button id="loadPeer" type="button">Load peer</button></div>
-      <p class="muted">Kontak ke origin pihak ketiga selalu minta persetujuanmu dulu, menyebut origin + tujuannya.
-      Private context deny-by-default: nggak ada yang diteruskan ke peer.</p>
-      <p class="muted" id="peerStatus"></p>
-    </section>
+      <p class="hero-note">NO KEY NEEDED FOR RESEARCH · BYOK FOR REASONING · PEER CONTACT = YOUR CONSENT</p>
+    </div>
+
+    <div class="net" aria-hidden="true">
+      <svg viewBox="0 0 500 420" role="img" aria-label="Agent network diagram">
+        <circle class="halo" cx="250" cy="210" r="150" stroke="rgba(232,196,118,.35)"/>
+        <circle class="halo" cx="250" cy="210" r="196" stroke="rgba(255,255,255,.10)"/>
+        <g class="orbit">
+          <circle cx="250" cy="14" r="2.5" fill="#e8c476"/>
+          <circle cx="446" cy="210" r="2" fill="#5ee3d3"/>
+          <circle cx="250" cy="406" r="2" fill="#b18cff"/>
+        </g>
+        <line class="link" x1="250" y1="210" x2="250" y2="62"/>
+        <line class="link" x1="250" y1="210" x2="398" y2="150"/>
+        <line class="link" x1="250" y1="210" x2="356" y2="332"/>
+        <line class="link" x1="250" y1="210" x2="144" y2="332"/>
+        <line class="link" x1="250" y1="210" x2="102" y2="150"/>
+        <g class="node" data-agent="researcher" style="color:#5ee3d3">
+          <circle class="core" cx="250" cy="62" r="17" fill="#0d2b28" stroke="#5ee3d3"/>
+          <circle cx="250" cy="62" r="5" fill="#5ee3d3"/>
+          <text x="250" y="34" text-anchor="middle">Researcher</text>
+        </g>
+        <g class="node" data-agent="builder" style="color:#6ea8ff">
+          <circle class="core" cx="398" cy="150" r="17" fill="#12233f" stroke="#6ea8ff"/>
+          <circle cx="398" cy="150" r="5" fill="#6ea8ff"/>
+          <text x="398" y="122" text-anchor="middle">Builder</text>
+        </g>
+        <g class="node" data-agent="reviewer" style="color:#ff8fb2">
+          <circle class="core" cx="356" cy="332" r="17" fill="#331826" stroke="#ff8fb2"/>
+          <circle cx="356" cy="332" r="5" fill="#ff8fb2"/>
+          <text x="356" y="368" text-anchor="middle">Reviewer</text>
+        </g>
+        <g class="node" data-agent="storyteller" style="color:#b18cff">
+          <circle class="core" cx="144" cy="332" r="17" fill="#241840" stroke="#b18cff"/>
+          <circle cx="144" cy="332" r="5" fill="#b18cff"/>
+          <text x="144" y="368" text-anchor="middle">Storyteller</text>
+        </g>
+        <g class="node" data-agent="coordinator" style="color:#e8c476">
+          <circle class="halo" cx="250" cy="210" r="40" stroke="rgba(232,196,118,.5)"/>
+          <circle class="core" cx="250" cy="210" r="27" fill="#2b2110" stroke="#e8c476" stroke-width="1.5"/>
+          <circle cx="250" cy="210" r="8" fill="#e8c476"/>
+          <text x="250" y="262" text-anchor="middle" style="fill:#e8c476">Coordinator</text>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <div class="agents" role="list" aria-label="Agents">
+    <button class="agent a-coordinator" data-agent="coordinator" type="button">
+      <span class="role">Front agent</span><div class="glyph">C</div>
+      <h3>Coordinator</h3><p>Baca request kamu, delegasikan ke spesialis, rangkum hasilnya.</p>
+    </button>
+    <button class="agent a-researcher" data-agent="researcher" type="button">
+      <span class="role">Live web · no key</span><div class="glyph">R</div>
+      <h3>Researcher</h3><p>Search &amp; fetch web beneran via Keenable, selalu dengan sumber.</p>
+    </button>
+    <button class="agent a-builder" data-agent="builder" type="button">
+      <span class="role">Code &amp; product</span><div class="glyph">B</div>
+      <h3>Builder</h3><p>Rancang fitur, tulis kode, susun rencana MVP yang bisa dieksekusi.</p>
+    </button>
+    <button class="agent a-reviewer" data-agent="reviewer" type="button">
+      <span class="role">Quality gate</span><div class="glyph">✓</div>
+      <h3>Reviewer</h3><p>Cek klaim, risiko, dan kualitas sebelum sesuatu kamu publish.</p>
+    </button>
+    <button class="agent a-storyteller" data-agent="storyteller" type="button">
+      <span class="role">Narasi &amp; konten</span><div class="glyph">S</div>
+      <h3>Storyteller</h3><p>Ubah riset jadi cerita: hook, skrip Shorts, angle konten.</p>
+    </button>
   </div>
-</main>
+
+  <main>
+    <section class="card" id="chat-card">
+      <div class="card-head"><h2>Ngobrol sama network-nya</h2><span class="tag">Chat</span></div>
+      <div id="chat" aria-live="polite"></div>
+      <div class="suggest" aria-label="Contoh pertanyaan">
+        <button type="button" data-q="Apa tren AI agent minggu ini buat kreator Indonesia?">Tren AI agent minggu ini</button>
+        <button type="button" data-q="researcher: harga GPU cloud termurah buat inference LLM 2026">Riset harga GPU cloud</button>
+        <button type="button" data-q="storyteller: hook Shorts 30 detik soal bintang neutron">Hook Shorts bintang neutron</button>
+        <button type="button" data-q="builder: rencana MVP landing page buat indie builder">Rencana MVP landing page</button>
+      </div>
+      <form class="ask" id="ask">
+        <input id="q" placeholder="Tanya apa aja… (prefix researcher:/builder:/reviewer:/storyteller: buat paksa spesialis)" autocomplete="off" aria-label="Pertanyaan kamu">
+        <button class="btn" type="submit">Kirim →</button>
+      </form>
+      <p class="muted small" style="margin-top:14px">Tanpa BYOK, researcher tetap jalan: live search via Keenable keyless dari browser kamu
+      (query + IP kamu tercatat di Keenable; jangan kirim konteks privat di query).</p>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <div class="card-head"><h2>Delegation trace</h2><span class="tag">Live</span></div>
+        <div id="trace"><span class="trace-empty">Belum ada aktivitas. Kirim pertanyaan pertama kamu — delegasi antar-agent bakal muncul di sini, transparan.</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>BYOK settings</h2><span class="tag">Your key, your router</span></div>
+        <label for="baseUrl">Router base URL (OpenAI-compatible)</label>
+        <input class="field" id="baseUrl" placeholder="https://api.openai.com/v1">
+        <label for="model">Model</label>
+        <input class="field" id="model" placeholder="model-id">
+        <label for="apiKey">API key (localStorage browser ini saja)</label>
+        <input class="field" id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+        <div class="rowbtns">
+          <button class="btn small" id="saveByok" type="button">Simpan</button>
+          <button class="btn small ghost" id="deleteByok" type="button">Hapus key</button>
+        </div>
+        <p class="status" id="byokStatus"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Load peer network</h2><span class="tag">Consent first</span></div>
+        <label for="peerUrl">Peer network URL (…/&lt;network-name&gt;)</label>
+        <input class="field" id="peerUrl" placeholder="https://peer.example/agents/transit">
+        <div class="rowbtns"><button class="btn small ghost" id="loadPeer" type="button">Load peer</button></div>
+        <p class="muted" style="margin-top:14px">Kontak ke origin pihak ketiga selalu minta persetujuanmu dulu, menyebut origin + tujuannya.
+        Private context deny-by-default: nggak ada yang diteruskan ke peer.</p>
+        <p class="status" id="peerStatus"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="fbrand">Elfastsasa Agent Network — dibangun terbuka, jalan di browser kamu.</div>
+    <nav>
+      <a href="agent-manifest.json">Manifest</a>
+      <a href="elfastsasa.network.json">Network</a>
+      <a href="links.json">Links</a>
+      <a href="https://github.com/Elfastsasa1/elfastsasa-agent-network">GitHub</a>
+    </nav>
+  </footer>
+</div>
+
 <script type="module">
 import { runNetwork, loadPeerNetwork, loadByok, saveByok, deleteByok, byokReady } from "./runtime.js";
 
 const chat = document.getElementById("chat");
 const traceEl = document.getElementById("trace");
+const AGENT_COLORS = { coordinator:"#e8c476", researcher:"#5ee3d3", builder:"#6ea8ff", reviewer:"#ff8fb2", storyteller:"#b18cff", runtime:"#a7aecb" };
 let manifest = null, network = null;
 const history = [];
 
+function setActive(agent) {
+  document.querySelectorAll("[data-agent]").forEach((el) =>
+    el.classList.toggle("active", el.dataset.agent === agent));
+}
 function addMsg(who, text, cls) {
   const d = document.createElement("div");
   d.className = "msg " + cls;
-  if (who) { const w = document.createElement("div"); w.className = "who"; w.textContent = who; d.appendChild(w); }
-  d.appendChild(document.createTextNode(text));
+  if (who) {
+    const w = document.createElement("div");
+    w.className = "who"; w.textContent = who;
+    if (AGENT_COLORS[who]) w.style.color = AGENT_COLORS[who];
+    d.appendChild(w);
+  }
+  const body = document.createElement("span");
+  body.textContent = text;
+  d.appendChild(body);
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
   return d;
 }
 function onTrace(t) {
-  if (traceEl.textContent === "—") traceEl.textContent = "";
-  traceEl.textContent += `[${t.agent}] ${t.kind}: ${t.detail}\n`;
+  const empty = traceEl.querySelector(".trace-empty");
+  if (empty) empty.remove();
+  const line = document.createElement("div");
+  line.className = "tline";
+  const a = document.createElement("span"); a.className = "ta"; a.textContent = t.agent;
+  if (AGENT_COLORS[t.agent]) a.style.color = AGENT_COLORS[t.agent];
+  const k = document.createElement("span"); k.className = "tk"; k.textContent = t.kind;
+  const d = document.createElement("span"); d.className = "td"; d.textContent = t.detail;
+  line.append(a, k, d);
+  traceEl.appendChild(line);
   traceEl.scrollTop = traceEl.scrollHeight;
+  if (t.kind === "invoke" || t.kind === "tool") setActive(t.agent);
 }
 async function consentFn(origin, purpose) {
   return window.confirm(`Allow contact with third-party origin?\n\nOrigin: ${origin}\nPurpose: ${purpose}`);
@@ -120,9 +365,12 @@ function refreshByok() {
   document.getElementById("baseUrl").value = cfg?.baseUrl || "";
   document.getElementById("model").value = cfg?.model || "";
   document.getElementById("apiKey").value = cfg?.apiKey || "";
-  document.getElementById("byokStatus").textContent = byokReady(cfg)
+  const el = document.getElementById("byokStatus");
+  const ready = byokReady(cfg);
+  el.textContent = ready
     ? "BYOK aktif. Key tersimpan di localStorage browser ini, hanya dikirim ke router pilihanmu."
     : "BYOK belum aktif. Researcher live search tetap bisa jalan tanpa key.";
+  el.classList.toggle("on", ready);
 }
 document.getElementById("saveByok").onclick = () => {
   saveByok({
@@ -142,20 +390,38 @@ document.getElementById("loadPeer").onclick = async () => {
   try {
     const peer = await loadPeerNetwork(url, consentFn);
     status.textContent = `Peer loaded: ${peer.entry.name} (front agent ${peer.entry.front_man}) from ${peer.origin}. Agents: ${peer.network.tools.map(t => t.name).join(", ")}.`;
+    status.classList.add("on");
     onTrace({ agent: "runtime", kind: "peer-loaded", detail: `${peer.entry.name} @ ${peer.origin}` });
   } catch (e) {
     status.textContent = `Peer load failed (fail closed): ${e.message}`;
+    status.classList.remove("on");
   }
 };
 
+// Agent cards + suggestion chips prefill the composer.
+const qInput = document.getElementById("q");
+document.querySelectorAll(".agent[data-agent]").forEach((card) => {
+  card.addEventListener("click", () => {
+    const a = card.dataset.agent;
+    qInput.value = a === "coordinator" ? "" : `${a}: `;
+    setActive(a);
+    qInput.focus();
+    document.getElementById("chat-card").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+});
+document.querySelectorAll(".suggest button").forEach((b) => {
+  b.addEventListener("click", () => { qInput.value = b.dataset.q; qInput.focus(); });
+});
+
 document.getElementById("ask").onsubmit = async (ev) => {
   ev.preventDefault();
-  const input = document.getElementById("q");
-  const text = input.value.trim();
+  const text = qInput.value.trim();
   if (!text) return;
-  input.value = "";
+  qInput.value = "";
   addMsg("you", text, "user");
-  const pending = addMsg("coordinator", "…", "agent");
+  const pending = addMsg("coordinator", "", "agent");
+  pending.lastChild.innerHTML = '<span class="typing" aria-label="Agent sedang bekerja"><i></i><i></i><i></i></span>';
+  setActive("coordinator");
   try {
     const r = await runNetwork({ manifest, network, userText: text, history, onTrace, consentFn });
     pending.lastChild.textContent = r.text;
@@ -163,6 +429,9 @@ document.getElementById("ask").onsubmit = async (ev) => {
   } catch (e) {
     pending.lastChild.textContent = `Error: ${e.message}`;
     onTrace({ agent: "runtime", kind: "error", detail: e.message });
+  } finally {
+    setTimeout(() => setActive(null), 1600);
+    chat.scrollTop = chat.scrollHeight;
   }
 };
 boot().catch((e) => addMsg("runtime", `Boot failed (fail closed): ${e.message}`, "agent"));
